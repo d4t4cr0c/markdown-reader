@@ -49,6 +49,9 @@ function renderMarkdown(content, filePath) {
   // Display the rendered markdown
   contentDiv.innerHTML = html;
 
+  // Give headings GitHub-style ids so in-document links have targets
+  addHeadingIds();
+
   // Add tooltips to all links
   addLinkTooltips();
 
@@ -144,6 +147,48 @@ async function openFile() {
     `;
   }
 }
+
+// Assign GitHub-style slug ids to headings (marked doesn't generate them)
+function addHeadingIds() {
+  const used = new Set();
+  contentDiv.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(heading => {
+    if (heading.id) {
+      used.add(heading.id);
+      return;
+    }
+    const base = heading.textContent
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
+      .replace(/\s/g, '-');
+    let id = base;
+    for (let n = 1; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    heading.id = id;
+  });
+}
+
+// Scroll to in-document anchor links instead of navigating
+contentDiv.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  event.preventDefault();
+
+  let id = link.getAttribute('href').slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Keep the raw fragment if it isn't valid percent-encoding
+  }
+  const target = id
+    ? document.getElementById(id) || contentDiv.querySelector(`[name="${CSS.escape(id)}"]`)
+    : null;
+  if (target && contentDiv.contains(target)) {
+    target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } else if (!id) {
+    mainElement.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
 
 // Add tooltips to links
 function addLinkTooltips() {
