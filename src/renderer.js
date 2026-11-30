@@ -49,6 +49,9 @@ function renderMarkdown(content, filePath) {
   // Display the rendered markdown
   contentDiv.innerHTML = html;
 
+  // Load relative image paths from the Markdown file's folder
+  resolveImageSources(filePath);
+
   // Give headings GitHub-style ids so in-document links have targets
   addHeadingIds();
 
@@ -146,6 +149,33 @@ async function openFile() {
       </div>
     `;
   }
+}
+
+// Build a file:// URL for the directory containing `filePath` (trailing slash
+// included, so relative paths resolve inside it). Handles POSIX and Windows paths.
+function directoryUrlFor(filePath) {
+  let path = filePath.replace(/\\/g, '/');
+  path = path.slice(0, path.lastIndexOf('/') + 1);
+  if (/^[A-Za-z]:\//.test(path)) path = `/${path}`; // C:/dir/ -> /C:/dir/
+  // Encode each segment (spaces, #, ? …) but keep ':' so drive letters survive
+  const encoded = path.split('/').map(segment => encodeURIComponent(segment).replace(/%3A/gi, ':')).join('/');
+  return `file://${encoded}`;
+}
+
+// Rewrite relative <img> sources so they resolve against the Markdown file's
+// directory instead of the app's own index.html. Absolute URLs (http:, data:,
+// file:, …) are left untouched; absolute filesystem paths become file:// URLs.
+function resolveImageSources(filePath) {
+  const baseUrl = directoryUrlFor(filePath);
+  contentDiv.querySelectorAll('img[src]').forEach(img => {
+    const src = img.getAttribute('src').trim();
+    if (!src || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//')) return;
+    try {
+      img.src = new URL(src, baseUrl).href;
+    } catch {
+      // Leave unparseable sources as they are
+    }
+  });
 }
 
 // Assign GitHub-style slug ids to headings (marked doesn't generate them)
