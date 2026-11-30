@@ -56,7 +56,7 @@
       "!**/*.test.*"
     ],
     "mac": {
-      "icon": "assets/icon.icns",
+      "icon": "assets/AppIcon.icns",
       "category": "public.app-category.productivity",
       "target": [
         { "target": "dmg", "arch": "arm64" },
@@ -73,7 +73,7 @@
     },
     "dmg": {
       "title": "Markdown Reader",
-      "icon": "assets/icon.icns",
+      "icon": "assets/AppIcon.icns",
       "format": "ULFO"
     }
   }

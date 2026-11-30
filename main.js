@@ -97,7 +97,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    icon: join(__dirname, 'assets/MDReader-4.png'),
+    icon: join(__dirname, 'assets/AppIcon.png'),
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -133,7 +133,7 @@ app.whenReady().then(() => {
 
   // Set dock icon for macOS
   if (process.platform === 'darwin') {
-    const icon = nativeImage.createFromPath(join(__dirname, 'assets/MDReader-4.png'));
+    const icon = nativeImage.createFromPath(join(__dirname, 'assets/AppIcon.png'));
     app.dock.setIcon(icon);
   }
 
